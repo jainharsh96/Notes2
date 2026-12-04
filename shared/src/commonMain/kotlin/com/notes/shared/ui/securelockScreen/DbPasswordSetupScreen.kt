@@ -68,12 +68,11 @@ fun DbPasswordSetupScreen(
             if (setupNotesState.isLocalBackupPresent) {
                 Row(modifier = Modifier.fillMaxWidth().clickable {
                     event(SecureLockScreenContract.Event.OnSelectedSetupNotesFlow(SetupNotesFlow.RESTORE_FROM_LOCAL))
-                }, verticalAlignment = Alignment.CenterVertically) {
+                }.padding(horizontal = 8.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(
+                        modifier = Modifier.padding(end = 12.dp),
                         selected = false,
-                        onClick = {
-
-                        }
+                        onClick = null
                     )
                     Text(
                         modifier = Modifier,
@@ -87,12 +86,11 @@ fun DbPasswordSetupScreen(
             if (setupNotesState.isCloudBackUpEnabled) {
                 Row(modifier = Modifier.fillMaxWidth().clickable {
                     event(SecureLockScreenContract.Event.OnSelectedSetupNotesFlow(SetupNotesFlow.RESTORE_FROM_CLOUD))
-                }, verticalAlignment = Alignment.CenterVertically) {
+                }.padding(horizontal = 8.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(
+                        modifier = Modifier.padding(end = 12.dp),
                         selected = false,
-                        onClick = {
-
-                        }
+                        onClick = null
                     )
                     Text(
                         modifier = Modifier,
@@ -105,12 +103,11 @@ fun DbPasswordSetupScreen(
             // setup fresh notes option
             Row(modifier = Modifier.fillMaxWidth().clickable {
                 event(SecureLockScreenContract.Event.OnSelectedSetupNotesFlow(SetupNotesFlow.SETUP_FRESH_NOTES))
-            }, verticalAlignment = Alignment.CenterVertically) {
+            }.padding(horizontal = 8.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 RadioButton(
+                    modifier = Modifier.padding(end = 12.dp),
                     selected = false,
-                    onClick = {
-
-                    }
+                    onClick = null
                 )
                 Column {
                     Text(modifier = Modifier, text = "Setup Fresh notes", fontSize = 16.sp)

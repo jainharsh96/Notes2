@@ -51,6 +51,8 @@ data class ReminderEntity(
             true
         }.getOrDefault(false)
     }
+
+    fun getRemindAtDateLongUtc() = DateFormatter.localMillisToUtcMillis(DateFormatter.formatInLong(remindAtDate, NOTE_DATE_FORMAT))
 }
 
 

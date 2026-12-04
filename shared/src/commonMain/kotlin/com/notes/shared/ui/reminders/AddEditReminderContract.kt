@@ -25,8 +25,8 @@ interface AddEditReminderContract {
         object SaveReminder : Event()
 
         data class OnTypeTitle(val title: String) : Event()
-        data class OnSetRemindAt(val date: String) : Event()
-        data class OnSetFrequency(val freq: String) : Event()
+        data class OnSetRemindAt(val dateLong : Long) : Event()
+        data class OnSetFrequency(val freq: Int) : Event()
     }
 
     sealed class SideEffect {

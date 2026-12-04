@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
+import kotlin.time.Duration.Companion.hours
 
 class AddEditReminderViewModel constructor(
     private val savedStateHandle: SavedStateHandle,
@@ -45,13 +46,17 @@ class AddEditReminderViewModel constructor(
 
             AddEditReminderContract.Event.SaveReminder -> saveReminder()
             is AddEditReminderContract.Event.OnSetFrequency -> _state.update {
-                val enteredNumber = event.freq.toIntOrNull() ?: 0
+                val enteredNumber = event.freq
                 val newReminder = it.reminderEntity?.copy(frequency = enteredNumber) ?: return@update it
                 it.copy(reminderEntity = newReminder)
             }
             is AddEditReminderContract.Event.OnSetRemindAt -> {
+                val newReminder = runCatching {
+                    DateFormatter.format(event.dateLong, DateFormatter.NOTE_DATE_FORMAT)
+                }.getOrNull() ?: return@launchCoroutine
+
                 _state.update {
-                    val newReminder = it.reminderEntity?.copy(remindAtDate = event.date) ?: return@update it
+                    val newReminder = it.reminderEntity?.copy(remindAtDate = newReminder) ?: return@update it
                     it.copy(reminderEntity = newReminder)
                 }
             }
@@ -72,7 +77,7 @@ class AddEditReminderViewModel constructor(
             title = "",
             createdDate = DateFormatter.currentDateTimeMillisecond(),
             updatedDate = DateFormatter.currentDateTimeMillisecond(),
-            remindAtDate = DateFormatter.format(DateFormatter.currentDateTimeMillisecond(), DateFormatter.NOTE_DATE_FORMAT),
+            remindAtDate = DateFormatter.format(DateFormatter.currentDateTimeMillisecond() + 1.hours.inWholeMilliseconds, DateFormatter.NOTE_DATE_FORMAT),
             frequency = ReminderEntity.FREQUENCY_NOT_REPEAT,
             state = ReminderState.SET,
             linkedNoteId = noteId,

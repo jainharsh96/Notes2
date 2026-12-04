@@ -67,7 +67,9 @@ fun CreateNoteScreenShared(
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(key1 = Unit) {
-        event(CreateNoteContract.Event.FetchNote)
+        if (state.isLoading) {
+            event(CreateNoteContract.Event.FetchNote)
+        }
     }
     LaunchedEffect(key1 = Unit) {
         effect.collectLatest { sideEffect ->
@@ -112,59 +114,62 @@ fun CreateNoteHeader(
     takeVoiceNote : Boolean,
     event: (CreateNoteContract.Event) -> Unit
 ) {
-    Row(
-        modifier = Modifier
-            .padding(12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Image(
-            painter = painterResource(Res.drawable.ic_arrow_back_black_24dp),
-            contentDescription = "",
+    Box(modifier = Modifier){
+        Row(
             modifier = Modifier
-                .width(30.dp)
-                .height(30.dp)
-                .clickable { event(CreateNoteContract.Event.ClickBack) }
-        )
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Image(
+                painter = painterResource(Res.drawable.ic_arrow_back_black_24dp),
+                contentDescription = "",
+                modifier = Modifier
+                    .width(30.dp)
+                    .height(30.dp)
+                    .clickable { event(CreateNoteContract.Event.ClickBack) }
+            )
+            Spacer(modifier = Modifier.weight(1f))
+            if (takeVoiceNote){
+                Icon(
+                    painter = painterResource(Res.drawable.voice_note),
+                    contentDescription = "",
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clickable { event(CreateNoteContract.Event.ClickRecordNotes) }
+                        .padding(8.dp),
+                    tint = colorResource(Res.string.colorPrimaryDark),
+                )
+            }
+            if (hasNote) {
+                Spacer(modifier = Modifier.padding(8.dp))
+                Icon(
+                    painter = painterResource(Res.drawable.ic_undo),
+                    contentDescription = "",
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clickable { event(CreateNoteContract.Event.ClickUndo) }
+                        .padding(8.dp),
+                    tint = colorResource(Res.string.colorPrimaryDark),
+                )
+            }
+            Icon(
+                painter = painterResource(Res.drawable.keyboard),
+                contentDescription = "",
+                modifier = Modifier.padding(8.dp)
+                    .size(40.dp)
+                    .clickable { event(CreateNoteContract.Event.ClickChangeKeyboard) }
+                    .padding(8.dp)
+                ,
+                tint = colorResource(if (isShowingSystemKeyBoard) Res.string.colorPrimaryDark else Res.string.colorActionButton),
+            )
+        }
         Text(
             text = if (hasNote) "Edit note" else "Add note",
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.align(Alignment.Center),
             textAlign = TextAlign.Center,
             color = colorResource(Res.string.colorPrimaryDark),
             style = TextStyle(fontSize = 24.sp),
             fontWeight = FontWeight.Bold,
-        )
-        if (takeVoiceNote){
-            Icon(
-                painter = painterResource(Res.drawable.voice_note),
-                contentDescription = "",
-                modifier = Modifier
-                    .size(40.dp)
-                    .clickable { event(CreateNoteContract.Event.ClickRecordNotes) }
-                    .padding(8.dp),
-                tint = colorResource(Res.string.colorPrimaryDark),
-            )
-        }
-        if (hasNote) {
-            Spacer(modifier = Modifier.padding(8.dp))
-            Icon(
-                painter = painterResource(Res.drawable.ic_undo),
-                contentDescription = "",
-                modifier = Modifier
-                    .size(40.dp)
-                    .clickable { event(CreateNoteContract.Event.ClickUndo) }
-                    .padding(8.dp),
-                tint = colorResource(Res.string.colorPrimaryDark),
-            )
-        }
-        Icon(
-            painter = painterResource(Res.drawable.keyboard),
-            contentDescription = "",
-            modifier = Modifier.padding(8.dp)
-                .size(40.dp)
-                .clickable { event(CreateNoteContract.Event.ClickChangeKeyboard) }
-                .padding(8.dp)
-            ,
-            tint = colorResource(if (isShowingSystemKeyBoard) Res.string.colorPrimaryDark else Res.string.colorActionButton),
         )
     }
 }
