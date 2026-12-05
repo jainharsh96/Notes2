@@ -39,6 +39,7 @@ interface SecureLockScreenContract {
     sealed class SideEffect {
         object GoBack : SideEffect()
         object GoForward : SideEffect()
+        data class ShowToast(val msg : String) : SideEffect()
     }
 }
 

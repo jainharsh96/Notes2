@@ -54,7 +54,7 @@ fun DbPasswordSetupScreen(
     setupNotesState: SetupNotesState,
     event: (SecureLockScreenContract.Event) -> Unit
 ) {
-    Column(modifier = modifier.padding(horizontal = 12.dp)) {
+    Column(modifier = modifier) {
         Text(
             modifier = Modifier.align(Alignment.CenterHorizontally),
             text = "Setup Notes",

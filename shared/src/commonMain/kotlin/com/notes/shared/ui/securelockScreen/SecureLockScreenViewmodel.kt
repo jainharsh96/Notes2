@@ -97,6 +97,9 @@ class SecureLockScreenViewmodel(
                             }
 
                             val result = getNotesSyncManager()?.restoreDataFromCloud()
+                            if (result?.isSuccess()?.not() == true){
+                                showToast(result.getResultMsg())
+                            }
                             val setupNotesFlow = if (result?.isSuccess() == true) {
                                 SetupNotesFlow.RESTORE_FROM_CLOUD
                             } else {
@@ -138,6 +141,10 @@ class SecureLockScreenViewmodel(
                 }
             }
         }
+    }
+
+    private suspend fun showToast(msg : String){
+        _sideEffect.emit(SecureLockScreenContract.SideEffect.ShowToast(msg))
     }
 
     private suspend fun moveToNextStep() {

@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.notes.shared.coreUi.SecureBasicTextField
 import com.notes.shared.coreUi.secureKeyboard.KeyboardType
+import com.notes.shared.coreUi.showToast
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -49,6 +50,8 @@ fun SecureLockScreen(
                 SecureLockScreenContract.SideEffect.GoForward -> {
                     onGoForward()
                 }
+
+                is SecureLockScreenContract.SideEffect.ShowToast -> showToast(sideEffect.msg)
             }
         }
     }

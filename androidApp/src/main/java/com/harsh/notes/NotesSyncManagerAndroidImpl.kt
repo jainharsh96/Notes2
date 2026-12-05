@@ -12,6 +12,7 @@ import com.notes.shared.NotesSyncManager
 import com.notes.shared.Result
 import com.notes.shared.UserNotLoggedInException
 import com.notes.shared.db.NotesDatabaseDelegate
+import com.notes.shared.utils.NotesLogger
 import com.notes.shared.utils.sendAndClose
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.awaitClose
@@ -61,12 +62,14 @@ class NotesSyncManagerAndroidImpl(
                     googleDriveApi.uploadToDrive(account = account).onSuccess {
                         sendAndClose(Result.Success("successfully uploaded file"))
                     }.onFailure {
+                        NotesLogger.log("NotesSyncManagerAndroidImpl", "error in upload data to drive $it")
                         sendAndClose(Result.Error("Something went wrong while uploading data $it"))
                     }
                 }
             },
             onFailure = {
                 globalScope.launch {
+                    NotesLogger.log("NotesSyncManagerAndroidImpl", "error in sync data to drive[login failed] $it")
                     sendAndClose(Result.Exception(it))
                 }
             }
@@ -83,12 +86,14 @@ class NotesSyncManagerAndroidImpl(
                         runCatching { NotesDatabaseDelegate.reOpenDatabase() }.getOrNull()
                         sendAndClose(Result.Success("successfully downloaded"))
                     }.onFailure {
+                        NotesLogger.log("NotesSyncManagerAndroidImpl", "error in sync data from drive $it")
                         sendAndClose(Result.Error("Something went wrong while restoring data $it"))
                     }
                 }
             },
             onFailure = {
                 globalScope.launch {
+                    NotesLogger.log("NotesSyncManagerAndroidImpl", "error in restoring data[login failed] $it")
                     sendAndClose(Result.Exception(it))
                 }
             }
