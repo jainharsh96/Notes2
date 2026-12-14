@@ -6,15 +6,13 @@ import android.content.ContentUris
 import android.content.Context
 import android.database.Cursor
 import android.net.Uri
-import android.os.Environment
 import android.provider.MediaStore
-import android.util.Log
-import com.notes.shared.utils.NOTE_DATE_FORMAT
 import net.sqlcipher.database.SQLiteDatabase
 import net.sqlcipher.database.SQLiteDatabaseHook
 import java.io.File
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Date
+import java.util.Locale
 
 fun getNotesAllPermissions() = arrayOf(
     Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest
@@ -25,7 +23,6 @@ fun dateInFormate(date: Date, formate: String): String {
     return SimpleDateFormat(formate, Locale.getDefault()).format(date)
 }
 
-fun Date.formated() = dateInFormate(this, NOTE_DATE_FORMAT)
 
 fun getFilePathToMediaID(songPath: String, context: Context): Long {
     var id: Long = 0

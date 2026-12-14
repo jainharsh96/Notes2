@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AppFunctionAppMetadata
+    xmlns:appfn="http://schemas.android.com/apk/androidx.appfunctions"
+    appfn:instructions="This app manages the user's personal notes. It can create new notes and search existing notes by keyword. To find a note's content, call searchNotes first."
+    appfn:displayDescription="Lets assistants create and search your notes" />

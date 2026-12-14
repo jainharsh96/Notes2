@@ -1,5 +1,6 @@
 package com.notes.shared.repository
 
+import com.notes.shared.AppDispatcherImpl
 import com.notes.shared.AppDispatcherProvider
 import com.notes.shared.db.DeletedNote
 import com.notes.shared.db.Note
@@ -9,6 +10,8 @@ import com.notes.shared.db.toNote
 import com.notes.shared.db.toNoteEntity
 import com.notes.shared.ui.uientity.NoteEntity
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -31,6 +34,12 @@ class NotesRepositoryImpl (
     private val globalScope: CoroutineScope,
     private val dispatcherProvider: AppDispatcherProvider,
 ) : NotesRepository {
+
+    companion object {
+        fun getNotesRepo() = NotesRepositoryImpl(CoroutineScope(Dispatchers.IO),
+            AppDispatcherImpl()
+        )
+    }
 
     private val notesDao: NotesDao
         get() = NotesDatabaseDelegate.getDatabase()!!.notesDao()
