@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,9 +16,15 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.InterceptPlatformTextInput
+import androidx.compose.ui.platform.LocalTextToolbar
+import androidx.compose.ui.platform.TextToolbar
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
@@ -55,6 +62,11 @@ fun SecureBasicTextField(
         }
     }
 
+    val currentTextToolbar = LocalTextToolbar.current
+    val textToolbar = remember(useSecureKeyBoard, currentTextToolbar) {
+        if (useSecureKeyBoard) NoInputTextToolbar(currentTextToolbar) else currentTextToolbar
+    }
+
     InterceptPlatformTextInput(
         interceptor = { request, nextHandler ->
             if (useSecureKeyBoard) {
@@ -64,24 +76,33 @@ fun SecureBasicTextField(
             }
         }
     ) {
-        BasicTextField(
-            modifier = modifier
-                .then(if (useSecureKeyBoard) Modifier.pointerInput(useSecureKeyBoard) {
-                    awaitEachGesture {
-                        awaitFirstDown(pass = PointerEventPass.Initial)
-                        if (showSecureKeyBoard.value.not()) {
-                            showSecureKeyBoard.value = true
+        CompositionLocalProvider(LocalTextToolbar provides textToolbar) {
+            BasicTextField(
+                modifier = modifier
+                    // Hardware keyboards bypass the IME interceptor and edit the field via key events,
+                    // so consume them before BasicTextField sees them.
+                    .then(if (useSecureKeyBoard) Modifier.onPreviewKeyEvent { it.key !in allowedHardwareKeys } else Modifier)
+                    .then(if (useSecureKeyBoard) Modifier.pointerInput(useSecureKeyBoard) {
+                        awaitEachGesture {
+                            awaitFirstDown(pass = PointerEventPass.Initial)
+                            if (showSecureKeyBoard.value.not()) {
+                                showSecureKeyBoard.value = true
+                            }
                         }
+                    } else Modifier),
+                value = updatedValue,
+                onValueChange = { newValue ->
+                    // Only the secure keyboard may change text; this catches any remaining path
+                    // (paste, cut, drag-and-drop, autofill, accessibility, handwriting). Cursor/selection moves are allowed.
+                    if (!useSecureKeyBoard || newValue.text == updatedValue.text) {
+                        onValueChange(newValue)
                     }
-                } else Modifier),
-            value = updatedValue,
-            onValueChange = { newValue ->
-                onValueChange(newValue)
-            },
-            textStyle = textStyle,
-            decorationBox = decorationBox,
-            visualTransformation = visualTransformation
-        )
+                },
+                textStyle = textStyle,
+                decorationBox = decorationBox,
+                visualTransformation = visualTransformation
+            )
+        }
     }
 
     SecureFloatingKeyBoard(
@@ -129,6 +150,31 @@ fun SecureBasicTextField(
     )
 }
 
+
+// System keys that never edit text; consuming them would break back navigation / volume control.
+private val allowedHardwareKeys = setOf(
+    Key.Back, Key.Escape, Key.VolumeUp, Key.VolumeDown, Key.VolumeMute
+)
+
+// Keeps copy/select-all in the selection toolbar but removes the options that insert or remove text.
+private class NoInputTextToolbar(private val delegate: TextToolbar) : TextToolbar by delegate {
+    override fun showMenu(
+        rect: Rect,
+        onCopyRequested: (() -> Unit)?,
+        onPasteRequested: (() -> Unit)?,
+        onCutRequested: (() -> Unit)?,
+        onSelectAllRequested: (() -> Unit)?,
+    ) = delegate.showMenu(rect, onCopyRequested, null, null, onSelectAllRequested)
+
+    override fun showMenu(
+        rect: Rect,
+        onCopyRequested: (() -> Unit)?,
+        onPasteRequested: (() -> Unit)?,
+        onCutRequested: (() -> Unit)?,
+        onSelectAllRequested: (() -> Unit)?,
+        onAutofillRequested: (() -> Unit)?,
+    ) = delegate.showMenu(rect, onCopyRequested, null, null, onSelectAllRequested, null)
+}
 
 private object SecureTextFieldUtil {
     // --- Helper Functions for Custom Keyboard Logic ---

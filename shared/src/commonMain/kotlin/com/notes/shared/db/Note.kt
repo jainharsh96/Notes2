@@ -19,6 +19,8 @@ data class Note(
     var createdDate: Long? = null,
     @ColumnInfo(name = "updated_date")
     var updatedDate: Long? = null,
+    @ColumnInfo(name = "is_secure_note", defaultValue = "0")
+    val isSecureNote : Boolean = false,
     var state: Int = SAVED,
 ) {
     companion object {
@@ -55,11 +57,11 @@ data class Note(
 fun Note.toNoteEntity() = NoteEntity(
     id = this.id, body = this.body,
     createdDate = DateFormatter.format(this.createdDate ?: 0, format = DateFormatter.NOTE_DATE_FORMAT),
-    updatedDate = DateFormatter.format(this.updatedDate ?: 0, format = DateFormatter.NOTE_DATE_FORMAT), state = this.state
+    updatedDate = DateFormatter.format(this.updatedDate ?: 0, format = DateFormatter.NOTE_DATE_FORMAT), state = this.state, isSecureNote = this.isSecureNote
 )
 
 fun NoteEntity.toNote() = Note(
     id = this.id, body = this.body,
     createdDate = DateFormatter.formatInLong(this.createdDate.orEmpty(), format = DateFormatter.NOTE_DATE_FORMAT),
-    updatedDate = DateFormatter.formatInLong(this.updatedDate.orEmpty(), format = DateFormatter.NOTE_DATE_FORMAT), state = this.state
+    updatedDate = DateFormatter.formatInLong(this.updatedDate.orEmpty(), format = DateFormatter.NOTE_DATE_FORMAT), state = this.state, isSecureNote = this.isSecureNote
 )

@@ -407,7 +407,8 @@ fun PreviewNotesScreenShared() {
             body = "Note body $index\nThis is the second line of note $index",
             createdDate = "2024-06-01",
             updatedDate = "2024-06-02",
-            state = NoteEntity.SAVED
+            state = NoteEntity.SAVED,
+            isSecureNote = false
         )
     }
     val mockState =

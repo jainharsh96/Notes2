@@ -55,7 +55,8 @@ abstract class BaseNotesAppFunctionService : AppFunctionService() {
             body = content,
             createdDate = currentDateTime,
             updatedDate = currentDateTime,
-            state = NoteEntity.SAVED
+            state = NoteEntity.SAVED,
+            isSecureNote = false
         )
 
         notesRepo.insertNote(

@@ -79,10 +79,12 @@ class CreateNoteViewModel constructor(
     private suspend fun insertNote() = withContext(dispatcher.IO) {
         with(_state.value) {
             if (enteredMsg.text.isNotEmpty()) {
+                val isSecureNote = showSystemKeyboard.not()
                 val currentDateTime = DateFormatter.currentDateTime()
-                val note = originalNote?.copy(body = enteredMsg.text, updatedDate = currentDateTime) ?: NoteEntity(
+                val note = originalNote?.copy(body = enteredMsg.text, updatedDate = currentDateTime, isSecureNote = isSecureNote) ?: NoteEntity(
                     body = enteredMsg.text, createdDate = currentDateTime,
-                    updatedDate = currentDateTime
+                    updatedDate = currentDateTime,
+                    isSecureNote = isSecureNote
                 )
                 val isSaved = notesRepository.updateOrInsertNote(note)
                 if (isSaved > 0) {
@@ -100,7 +102,8 @@ class CreateNoteViewModel constructor(
             it.copy(
                 isLoading = false,
                 originalNote = originalNote,
-                enteredMsg = TextFieldValue(originalNote?.body ?: "")
+                enteredMsg = TextFieldValue(originalNote?.body ?: ""),
+                showSystemKeyboard = originalNote?.isSecureNote?.not() ?: true
             )
         }
         delay(50)

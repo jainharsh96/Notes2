@@ -10,9 +10,10 @@ import androidx.room.RoomDatabaseConstructor
 @Database(
     entities = [Note::class, DeletedNote::class, Reminder::class],
     exportSchema = true,
-    version = 3,
+    version = 4,
     autoMigrations = [
-        AutoMigration(from = 2, to = 3)
+        AutoMigration(from = 2, to = 3),
+        AutoMigration(from = 3, to = 4)
     ]
 )
 @ConstructedBy(AppDatabaseConstructor::class)

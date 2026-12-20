@@ -8,6 +8,7 @@ data class NoteEntity(
     var body: String? = null,
     var createdDate: String?,
     var updatedDate: String?,
+    var isSecureNote : Boolean,
     var state: Int = SAVED,
 ) {
     companion object {
