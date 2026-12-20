@@ -18,10 +18,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.notes.shared.coreUi.TopBar
+import com.notes.shared.coreUi.rememberNotificationPermissionState
 import com.notes.shared.painterResource
 import com.notes.shared.ui.NavigationAction
 import com.notes.shared.ui.notesscreen.NoDataView
@@ -73,6 +77,7 @@ fun ShowAllReminderScreenShared(
             }
         }
     }
+    val notificationPermission = rememberNotificationPermissionState()
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -90,6 +95,25 @@ fun ShowAllReminderScreenShared(
                             .size(30.dp)
                             .clip(CircleShape)
                             .clickable { onAction(NavigationAction.Back) },
+                    )
+                },
+                trailingIcons = {
+                    Icon(
+                        imageVector = Icons.Filled.Notifications,
+                        contentDescription = if (notificationPermission.isGranted) {
+                            "Notifications enabled"
+                        } else {
+                            "Enable notifications"
+                        },
+                        tint = if (notificationPermission.isGranted) {
+                            colorResource(Res.string.colorPrimaryDark)
+                        } else {
+                            Color.Red.copy(alpha = 0.5f)
+                        },
+                        modifier = Modifier
+                            .size(30.dp)
+                            .clip(CircleShape)
+                            .clickable { notificationPermission.requestPermission() },
                     )
                 },
             )
