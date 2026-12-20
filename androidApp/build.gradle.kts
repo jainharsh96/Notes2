@@ -28,8 +28,8 @@ android {
         applicationId = "com.harsh.notes"
         minSdk = 24
         targetSdk = 37
-        versionCode = 300
-        versionName = "3.0.0"
+        versionCode = 400
+        versionName = "4.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         multiDexEnabled = true
