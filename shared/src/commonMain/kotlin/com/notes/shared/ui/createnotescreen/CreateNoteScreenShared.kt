@@ -189,7 +189,7 @@ fun NoteInfo(state: CreateNoteContract.State, event: (CreateNoteContract.Event) 
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .padding(16.dp),
+                .padding(horizontal = 16.dp),
             textStyle = TextStyle(fontSize = 20.sp),
             decorationBox = { innerTextField ->
                 SetHint(hint = "Write Note", showHint = state.enteredMsg.text.isEmpty())

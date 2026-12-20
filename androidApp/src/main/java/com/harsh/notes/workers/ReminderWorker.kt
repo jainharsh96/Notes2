@@ -11,6 +11,7 @@ import androidx.work.WorkerParameters
 import com.harsh.notes.ReminderTriggerTask
 import com.notes.shared.db.NotesDatabaseDelegate
 import com.notes.shared.utils.NotesLogger
+import com.notes.shared.utils.DebugOnly
 import org.koin.mp.KoinPlatform.getKoin
 import java.util.concurrent.TimeUnit
 
@@ -37,7 +38,7 @@ class ReminderWorker(
             )
         }
 
-        // todo testing only
+        @DebugOnly
         fun testOnTimeWorker(context: Context) {
             val request = OneTimeWorkRequestBuilder<ReminderWorker>()
                // .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)

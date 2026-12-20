@@ -18,6 +18,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.savedstate.read
 import com.notes.shared.coreUi.AppTheme
 import com.notes.shared.getPlatform
 import com.notes.shared.ui.createnotescreen.CreateNoteScreenShared
@@ -243,10 +244,8 @@ class NotesActionHandler(val navController: NavHostController) {
 }
 
 fun NavBackStackEntry.getSavedStateHandleWithArguments(): SavedStateHandle {
-    for (key in arguments?.keySet() ?: return savedStateHandle) {
-        val value = arguments?.get(key)
-        // Store the value in the SavedStateHandle
-        savedStateHandle[key.orEmpty()] = value
+    arguments?.read { toMap() }?.forEach { (key, value) ->
+        savedStateHandle[key] = value
     }
     return savedStateHandle
 }

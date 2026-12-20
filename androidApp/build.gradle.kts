@@ -149,5 +149,5 @@ dependencies {
 
     // App function
     implementation(libs.androidx.appfunctions)
-    ksp(libs.androidx.appfunctions.compiler)
+    add("kspAndroid", libs.androidx.appfunctions.compiler)
 }
