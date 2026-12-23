@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.notes.shared.coreUi.BoldText
 import com.notes.shared.coreUi.SecureBasicTextField
 import com.notes.shared.coreUi.secureKeyboard.KeyboardType
 import com.notes.shared.coreUi.secureKeyboard.secureKeyBoardPadding
@@ -176,6 +177,7 @@ fun CreateNoteHeader(
 
 @Composable
 fun NoteInfo(state: CreateNoteContract.State, event: (CreateNoteContract.Event) -> Unit) {
+    val hasText = BoldText.hasVisibleText(state.enteredMsg.text)
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -192,7 +194,7 @@ fun NoteInfo(state: CreateNoteContract.State, event: (CreateNoteContract.Event) 
                 .padding(horizontal = 16.dp),
             textStyle = TextStyle(fontSize = 20.sp),
             decorationBox = { innerTextField ->
-                SetHint(hint = "Write Note", showHint = state.enteredMsg.text.isEmpty())
+                SetHint(hint = "Write Note", showHint = !hasText)
                 innerTextField()
             },
             keyboardType = KeyboardType.AlphaNumeric,
@@ -203,9 +205,9 @@ fun NoteInfo(state: CreateNoteContract.State, event: (CreateNoteContract.Event) 
             modifier = Modifier
                 .padding(8.dp)
                 .fillMaxWidth(),
-            enabled = state.enteredMsg.text.isNotEmpty(),
+            enabled = hasText,
             colors = ButtonDefaults.buttonColors(
-                containerColor = colorResource(if(state.enteredMsg.text.isEmpty()) Res.string.disable else Res.string.colorUpdate)
+                containerColor = colorResource(if (hasText) Res.string.colorUpdate else Res.string.disable)
             ),
             elevation = ButtonDefaults.buttonElevation(defaultElevation = 12.dp),
             shape = RoundedCornerShape(12.dp)

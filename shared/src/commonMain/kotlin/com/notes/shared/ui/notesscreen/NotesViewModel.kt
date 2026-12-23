@@ -110,10 +110,4 @@ class NotesViewModel constructor(
             }
         }
     }
-
-    fun restoreDeletedNote(noteId: Int) = launchCoroutine {
-        withContext(dispatcher.IO){
-            notesRepository.restoreDeletedNote(noteId)
-        }
-    }
 }

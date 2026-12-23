@@ -25,9 +25,6 @@ interface NotesRepository {
     suspend fun deleteNote(noteId: Int): Int
     suspend fun draftNote(note: NoteEntity): Int
     suspend fun changeNoteState(noteId: Int, state: Int): Int
-
-    // for testing
-    suspend fun restoreDeletedNote(noteId: Int)
 }
 
 class NotesRepositoryImpl (
@@ -76,11 +73,6 @@ class NotesRepositoryImpl (
     override
     suspend fun deleteNote(noteId: Int): Int {
         return globalScope.async(dispatcherProvider.IO) {
-            // for testing
-            val deletingNote = fetchNote(noteId = noteId)?.toNote()
-            deletingNote?.let {
-                notesDao.insertDeletedNote(DeletedNote.cloneNote(it))
-            }
             notesDao.deleteNote(noteId)
         }.await()
     }
@@ -91,19 +83,5 @@ class NotesRepositoryImpl (
 
     override suspend fun changeNoteState(noteId: Int, state: Int): Int {
         return notesDao.changeNoteState(id = noteId, state = state)
-    }
-
-    override suspend fun restoreDeletedNote(noteId: Int) {
-        notesDao.findDeletedNoteById(noteId)?.let { deleteNote ->
-            notesDao.insertNote(
-                Note(
-                    id = deleteNote.id,
-                    body = deleteNote.body,
-                    createdDate = deleteNote.createdDate,
-                    updatedDate = deleteNote.date,
-                    state = Note.SAVED
-                )
-            )
-        }
     }
 }

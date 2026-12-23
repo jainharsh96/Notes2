@@ -32,10 +32,4 @@ interface NotesDao {
 
     @Query("update Notes set state = :state where id = :id")
     suspend fun changeNoteState(id: Int, state: Int): Int
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertDeletedNote(note: DeletedNote): Long
-
-    @Query("SELECT * FROM deleted_note WHERE id = :id")
-    suspend fun findDeletedNoteById(id: Int): DeletedNote?
 }
